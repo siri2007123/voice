@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice Assistant</title>
+</head>
+<body>
+  <h1>🎙 Voice Assistant</h1>
+  <button onclick="startListening()">🎤 Speak</button>
+  <p><strong>You:</strong> <span id="userText"></span></p>
+  <p><strong>Assistant:</strong> <span id="botReply"></span></p>
+
+  <script>
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+
+    recognition.onresult = function (event) {
+      const transcript = event.results[0][0].transcript;
+      document.getElementById('userText').innerText = transcript;
+      sendToBot(transcript);
+    };
+
+    function startListening() {
+      recognition.start();
+    }
+
+    async function sendToBot(message) {
+      const response = await fetch('http://localhost:5000/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message })
+      });
+
+      const data = await response.json();
+      document.getElementById('botReply').innerText = data.reply;
+      speak(data.reply);
+    }
+
+    function speak(text) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      window.speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
